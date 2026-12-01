@@ -3,416 +3,480 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Shadow Warriors - 1v1</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Shadow Warriors - Pixel Battle</title>
 <style>
 *{box-sizing:border-box}
 body{
- margin:0;background:#080d18;color:white;
+ margin:0;background:#070d20;color:white;
  font-family:Arial,sans-serif;text-align:center;
 }
-h1{color:#62caff;letter-spacing:3px;margin:18px 0 5px}
-.subtitle{color:#8fa6c4;margin-bottom:18px}
+h1{color:#54caff;letter-spacing:4px;margin:18px 0 4px}
+.sub{color:#91a9d0;margin-bottom:14px}
 .game{
- width:min(1000px,96vw);margin:auto;
- background:#101b30;border:2px solid #263d5d;
- border-radius:14px;padding:12px;
- box-shadow:0 0 30px #071b35;
+ width:min(1000px,96vw);margin:auto;padding:12px;
+ background:#101a31;border:2px solid #294c79;
+ border-radius:12px;box-shadow:0 0 30px #061a39;
 }
-.hud{display:flex;justify-content:space-between;gap:15px;margin:5px 5px 12px}
-.player{width:45%;text-align:left}
-.player:last-child{text-align:right}
-.name{font-weight:bold;margin-bottom:7px}
-.bar{height:17px;background:#28364c;border-radius:10px;overflow:hidden}
-.health{height:100%;width:100%;transition:width .2s}
-#hp1{background:linear-gradient(90deg,#00aaff,#66eaff)}
-#hp2{background:linear-gradient(90deg,#ff4b4b,#ff9b45)}
+.hud{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.hudplayer{width:43%;text-align:left}
+.hudplayer.right{text-align:right}
+.name{font-weight:bold;font-size:14px;margin-bottom:5px}
+.bar{height:17px;background:#26344e;border:2px solid #516b91}
+.fill{height:100%;width:100%;transition:width .2s}
+#health1{background:#12d9ff}
+#health2{background:#ff344e}
+.timer{
+ font-size:25px;font-weight:900;background:#080d1c;
+ border:3px solid #4c79bd;padding:5px 13px;
+}
 canvas{
- width:100%;display:block;background:#111e35;
- border:1px solid #334e70;border-radius:8px;
+ display:block;width:100%;height:auto;margin-top:10px;
+ image-rendering:pixelated;border:2px solid #304d75;
+ background:#101a35;
 }
-.info{color:#a9bad0;font-size:13px;margin:12px 0}
+#message{height:28px;margin:9px;color:#ffe78a;font-weight:bold;font-size:19px}
 button{
- background:#087ac2;color:white;border:0;border-radius:8px;
- padding:12px 25px;font-size:16px;font-weight:bold;
- cursor:pointer;margin:8px;
+ background:#087fc8;color:white;border:0;border-radius:7px;
+ padding:11px 24px;font-weight:bold;cursor:pointer;margin:5px;
 }
-button:hover{background:#159be9}
-.controls{
- display:grid;grid-template-columns:1fr 1fr;gap:12px;
- text-align:left;margin-top:12px;
+button:hover{background:#13a6f3}
+.controls{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.panel{
+ background:#091326;border:1px solid #253c5d;
+ padding:12px;border-radius:8px;text-align:left;
+ font-size:13px;line-height:1.8;color:#b9cee9
 }
-.panel{background:#0b1425;padding:13px;border-radius:9px;color:#b8cbe2;font-size:13px;line-height:1.8}
-.panel strong{color:#fff}
-#message{color:#ffe28a;font-size:20px;font-weight:bold;min-height:28px;margin:10px}
-@media(max-width:550px){.controls{grid-template-columns:1fr}.game{padding:6px}}
+.panel b{color:white}
+@media(max-width:550px){.controls{grid-template-columns:1fr}.name{font-size:11px}}
 </style>
 </head>
 <body>
 
 <h1>SHADOW WARRIORS</h1>
-<div class="subtitle">DAGGER vs LONGSWORD — 1v1 BATTLE</div>
+<div class="sub">PIXEL NINJA BATTLE — DUAL DAGGERS VS LONGSWORD</div>
 
 <div class="game">
  <div class="hud">
-  <div class="player">
-   <div class="name">🔵 PLAYER 1 — DAGGER</div>
-   <div class="bar"><div class="health" id="hp1"></div></div>
+  <div class="hudplayer">
+   <div class="name">🔵 P1 — DUAL DAGGERS</div>
+   <div class="bar"><div class="fill" id="health1"></div></div>
   </div>
-  <div class="player">
-   <div class="name">🔴 PLAYER 2 — LONGSWORD</div>
-   <div class="bar"><div class="health" id="hp2"></div></div>
+  <div class="timer" id="timer">99</div>
+  <div class="hudplayer right">
+   <div class="name">🔴 P2 — LONGSWORD</div>
+   <div class="bar"><div class="fill" id="health2"></div></div>
   </div>
  </div>
 
- <canvas id="game" width="960" height="480"></canvas>
- <div id="message">FIGHT!</div>
- <button onclick="resetGame()">RESTART BATTLE</button>
+ <canvas id="screen" width="480" height="240"></canvas>
+ <div id="message">READY? FIGHT!</div>
+ <button onclick="restart()">RESTART BATTLE</button>
 
  <div class="controls">
   <div class="panel">
-   <strong style="color:#55caff">PLAYER 1 — DAGGER</strong><br>
-   A / D: Move<br>
-   W: Jump<br>
-   F: Quick dagger attack<br>
-   G: Block<br>
-   S: Dash
+   <b style="color:#46d9ff">PLAYER 1 — BLUE NINJA</b><br>
+   A / D — Move<br>
+   W — Jump<br>
+   F — Attack / 3-hit dagger combo<br>
+   G — Block<br>
+   S — Dash
   </div>
   <div class="panel">
-   <strong style="color:#ff7777">PLAYER 2 — LONGSWORD</strong><br>
-   ← / →: Move<br>
-   ↑: Jump<br>
-   L: Heavy sword attack<br>
-   K: Block<br>
-   ↓: Dash
+   <b style="color:#ff687b">PLAYER 2 — RED WARRIOR</b><br>
+   ← / → — Move<br>
+   ↑ — Jump<br>
+   L — Heavy longsword combo<br>
+   K — Block<br>
+   ↓ — Dash
   </div>
  </div>
- <div class="info">Tip: Time your attacks carefully. Block heavy attacks and dash away from danger!</div>
 </div>
 
 <script>
-const canvas=document.getElementById("game");
-const ctx=canvas.getContext("2d");
-const W=canvas.width,H=canvas.height;
-const ground=390;
+const canvas=document.getElementById("screen");
+const c=canvas.getContext("2d");
+c.imageSmoothingEnabled=false;
+
+const W=480,H=240,FLOOR=190;
 const keys={};
-
-window.addEventListener("keydown",e=>{
- const k=e.key.toLowerCase();
- keys[k]=true;
- if(["arrowleft","arrowright","arrowup","arrowdown"," "].includes(k))e.preventDefault();
- if(k==="r")resetGame();
-});
-window.addEventListener("keyup",e=>keys[e.key.toLowerCase()]=false);
-
-let p1,p2,particles=[],shake=0,gameOver=false,frame=0;
+let p1,p2,particles=[],frame=0,shake=0;
+let ended=false,time=99,lastSecond=Date.now(),timerId;
+let comboText="",comboLife=0;
 
 function fighter(x,color,weapon){
  return {
-  x,y:ground,vx:0,vy:0,health:100,color,weapon,
-  facing:1,attack:0,attackType:"",attackCooldown:0,
-  block:false,dash:0,hitFlash:0,walk:0,
-  onGround:true,hasHit:false
+  x,y:FLOOR,vx:0,vy:0,health:100,
+  color,weapon,facing:1,
+  action:"idle",anim:0,
+  attack:0,cooldown:0,combo:0,
+  block:false,dash:0,hit:0,
+  grounded:true,hitDone:false,
+  death:false
  };
 }
-function resetGame(){
- p1=fighter(250,"#38c8ff","dagger");
- p2=fighter(710,"#ff555d","sword");
- p1.facing=1;p2.facing=-1;
- particles=[];shake=0;gameOver=false;
- document.getElementById("message").textContent="FIGHT!";
- updateBars();
-}
-function updateBars(){
- document.getElementById("hp1").style.width=Math.max(0,p1.health)+"%";
- document.getElementById("hp2").style.width=Math.max(0,p2.health)+"%";
-}
 
-function particle(x,y,color,count=10){
- for(let i=0;i<count;i++){
+function restart(){
+ p1=fighter(125,"#19caff","daggers");
+ p2=fighter(355,"#ff344e","sword");
+ p1.facing=1;p2.facing=-1;
+ particles=[];ended=false;time=99;shake=0;
+ comboText="";comboLife=0;lastSecond=Date.now();
+ document.getElementById("message").textContent="READY? FIGHT!";
+ updateHealth();
+}
+function updateHealth(){
+ document.getElementById("health1").style.width=p1.health+"%";
+ document.getElementById("health2").style.width=p2.health+"%";
+}
+function keyName(e){return e.key.toLowerCase()}
+window.addEventListener("keydown",e=>{
+ let k=keyName(e);
+ if(["arrowleft","arrowright","arrowup","arrowdown"," "].includes(k))e.preventDefault();
+ keys[k]=true;
+ if(k==="r")restart();
+});
+window.addEventListener("keyup",e=>keys[keyName(e)]=false);
+
+function burst(x,y,color,n=10){
+ for(let i=0;i<n;i++){
   particles.push({
-   x,y,vx:(Math.random()-.5)*9,
-   vy:(Math.random()-.7)*9,
-   life:20+Math.random()*15,color,
-   size:2+Math.random()*4
+   x,y,vx:(Math.random()-.5)*4,
+   vy:(Math.random()-.5)*4,
+   life:12+Math.random()*12,color
   });
  }
 }
-
-function startAttack(p,type){
- if(p.attackCooldown>0||p.attack>0||gameOver)return;
- p.attack=type==="dagger"?16:39;
- p.attackType=type;
- p.attackCooldown=type==="dagger"?22:58;
- p.hasHit=false;
+function attack(p){
+ if(ended||p.cooldown>0||p.attack>0||p.death||p.block)return;
+ p.combo=(p.combo%3)+1;
+ p.attack=p.weapon==="daggers"?12:27;
+ p.cooldown=p.weapon==="daggers"?17:37;
+ p.hitDone=false;
+ p.action="attack";
+ p.anim=0;
+}
+function finish(winner){
+ if(ended)return;
+ ended=true;
+ winner.action="victory";
+ let loser=winner===p1?p2:p1;
+ loser.action="death";
+ document.getElementById("message").textContent=
+  winner===p1?"PLAYER 1 WINS!":"PLAYER 2 WINS!";
 }
 
-function updateFighter(p,enemy,left,right,jump,attack,block,dash){
- if(gameOver)return;
-
- p.attackCooldown=Math.max(0,p.attackCooldown-1);
- p.hitFlash=Math.max(0,p.hitFlash-1);
+function updateFighter(p,enemy,controls){
+ if(ended&&p.action!=="victory"&&p.action!=="death")return;
+ p.anim++;
+ p.cooldown=Math.max(0,p.cooldown-1);
+ p.hit=Math.max(0,p.hit-1);
  p.attack=Math.max(0,p.attack-1);
  p.dash=Math.max(0,p.dash-1);
 
+ if(p.action==="death"||p.death)return;
+ if(p.action==="victory")return;
+
  p.facing=enemy.x>p.x?1:-1;
- p.block=keys[block]&&p.onGround&&p.attack===0;
+ let move=(keys[controls.right]?1:0)-(keys[controls.left]?1:0);
 
- let move=(keys[right]?1:0)-(keys[left]?1:0);
- if(p.dash===0){
-  if(!p.block&&p.attack===0){
-   p.vx=move*3.8;
-  }else{
-   p.vx*=.75;
-  }
+ p.block=keys[controls.block]&&p.grounded&&p.attack===0;
+ if(p.block){
+  p.action="block";p.vx*=.65;
+ }else if(p.attack>0){
+  p.action="attack";p.vx*=.85;
+ }else if(p.hit>0){
+  p.action="hurt";
+ }else if(p.dash>0){
+  p.action="dash";
  }else{
-  p.vx=p.facing*10;
+  if(move!==0){
+   p.vx=move*(keys[controls.run]?3.7:2.1);
+   p.action=keys[controls.run]?"run":"walk";
+  }else{
+   p.vx*=.72;
+   p.action="idle";
+  }
  }
 
- if(keys[jump]&&p.onGround){
-  p.vy=-12.5;p.onGround=false;
+ if(keys[controls.jump]&&p.grounded&&!p.block&&p.attack===0){
+  p.vy=-7.5;p.grounded=false;p.action="jump";
+  burst(p.x,FLOOR,p.color,5);
  }
-
- if(keys[dash]&&p.dash===0&&p.attack===0){
-  p.dash=10;p.vx=move!==0?move*10:p.facing*10;
-  particle(p.x,p.y-35,p.color,5);
+ if(keys[controls.dash]&&p.dash===0&&p.cooldown===0&&!p.block){
+  p.dash=9;p.vx=move!==0?move*7:p.facing*7;
+  p.action="dash";burst(p.x,p.y-25,p.color,5);
  }
+ if(keys[controls.attack])attack(p);
 
- if(keys[attack])startAttack(p,p.weapon);
-
- p.vy+=.55;
+ p.vy+=.32;
  p.x+=p.vx;
  p.y+=p.vy;
-
- if(p.y>=ground){
-  p.y=ground;p.vy=0;p.onGround=true;
+ if(p.y>=FLOOR){
+  p.y=FLOOR;p.vy=0;p.grounded=true;
  }
- p.x=Math.max(40,Math.min(W-40,p.x));
+ p.x=Math.max(22,Math.min(W-22,p.x));
 
- if(Math.abs(p.vx)>0.5)p.walk+=.18;
- else p.walk*=.8;
-
- // Attack collision
- if(p.attack>0&&!p.hasHit){
-  let progress=p.weapon==="dagger"
-   ?(16-p.attack)/16
-   :(39-p.attack)/39;
-
-  if(progress>.35&&progress<.85){
-   let reach=p.weapon==="dagger"?65:115;
-   let distance=Math.abs(enemy.x-p.x);
-   let inFront=(enemy.x-p.x)*p.facing>0;
-
-   if(distance<reach&&inFront){
-    p.hasHit=true;
+ // Hit detection
+ if(p.attack>0&&!p.hitDone){
+  let total=p.weapon==="daggers"?12:27;
+  let progress=(total-p.attack)/total;
+  if(progress>.35&&progress<.8){
+   let reach=p.weapon==="daggers"?48:70;
+   if(Math.abs(enemy.x-p.x)<reach &&
+      (enemy.x-p.x)*p.facing>0){
+    p.hitDone=true;
     let blocked=enemy.block;
-    let damage=p.weapon==="dagger"?7:18;
-    if(blocked)damage=p.weapon==="dagger"?2:5;
-
+    let damage=p.weapon==="daggers"?6:16;
+    if(blocked)damage=p.weapon==="daggers"?1:4;
     enemy.health=Math.max(0,enemy.health-damage);
-    enemy.hitFlash=10;
-    enemy.vx=p.facing*(blocked?2:5);
-    if(!blocked)enemy.vy=-3;
-    particle(enemy.x,enemy.y-55,blocked?"#ffe18a":"#ffffff",blocked?5:16);
-    shake=blocked?2:7;
-    updateBars();
-
+    enemy.hit=blocked?5:12;
+    enemy.vx=p.facing*(blocked?1.2:4);
+    if(!blocked)enemy.vy=-2.5;
+    enemy.action="hurt";
+    burst(enemy.x,enemy.y-30,blocked?"#fff1a8":"#ffffff",blocked?5:13);
+    shake=blocked?1:3;
+    comboText=p.weapon==="daggers"?
+     p.combo+" HIT DAGGER COMBO!":"HEAVY SWORD STRIKE!";
+    comboLife=45;
+    updateHealth();
     if(enemy.health<=0){
-     gameOver=true;
-     document.getElementById("message").textContent=
-      (enemy===p1?"PLAYER 2 WINS!":"PLAYER 1 WINS!");
+     enemy.action="death";enemy.death=true;finish(p);
     }
    }
   }
  }
 }
 
-function line(x1,y1,x2,y2,color,width=5){
- ctx.strokeStyle=color;ctx.lineWidth=width;
- ctx.lineCap="round";ctx.beginPath();
- ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.stroke();
+function rect(x,y,w,h,color){
+ c.fillStyle=color;c.fillRect(Math.round(x),Math.round(y),w,h);
+}
+function pixelLine(x1,y1,x2,y2,color,width=3){
+ c.strokeStyle=color;c.lineWidth=width;c.lineCap="square";
+ c.beginPath();c.moveTo(Math.round(x1),Math.round(y1));
+ c.lineTo(Math.round(x2),Math.round(y2));c.stroke();
+}
+
+function background(){
+ let sky=c.createLinearGradient(0,0,0,H);
+ sky.addColorStop(0,"#09142e");
+ sky.addColorStop(1,"#263d70");
+ c.fillStyle=sky;c.fillRect(0,0,W,H);
+
+ // Stars
+ for(let i=0;i<35;i++){
+  let x=(i*79)%W,y=(i*37)%125;
+  rect(x,y,1,1,"#9ab9ff");
+ }
+ // Moon
+ c.fillStyle="#d9e9ff";c.beginPath();c.arc(240,53,31,0,Math.PI*2);c.fill();
+ c.fillStyle="#bacaf0";c.fillRect(222,38,5,4);c.fillRect(248,60,7,5);
+
+ // Distant mountains
+ c.fillStyle="#182d56";
+ c.beginPath();c.moveTo(0,130);c.lineTo(60,77);c.lineTo(115,132);
+ c.lineTo(180,85);c.lineTo(260,135);c.lineTo(340,80);
+ c.lineTo(420,130);c.lineTo(480,85);c.lineTo(480,190);
+ c.lineTo(0,190);c.fill();
+
+ // Temple
+ rect(190,91,100,69,"#101d3b");
+ rect(177,86,126,8,"#080f26");
+ rect(202,72,76,18,"#14294d");
+ rect(187,68,106,6,"#070e24");
+ rect(215,100,10,18,"#ff653f");
+ rect(255,100,10,18,"#ff653f");
+ rect(234,116,12,44,"#080f20");
+
+ // Cherry blossom trees
+ for(let side of [0,1]){
+  let x=side?448:28;
+  pixelLine(x,155,x+(side?-10:12),72,"#392b50",7);
+  for(let j=0;j<13;j++){
+   let bx=x+(Math.sin(j*8)*25);
+   let by=75+(j*13%60);
+   rect(bx,by,7,5,j%2?"#b95aaf":"#df82c8");
+   rect(bx+5,by-3,5,4,"#e9a0d9");
+  }
+ }
+ // Lanterns
+ for(let x of [44,436]){
+  rect(x-9,116,18,28,"#392b42");
+  rect(x-7,120,14,19,"#ff9b37");
+  rect(x-5,123,10,13,"#ffd36c");
+  rect(x-11,114,22,3,"#111b30");
+  rect(x-11,143,22,3,"#111b30");
+ }
+ // Bridge floor
+ rect(0,FLOOR,480,50,"#17243c");
+ rect(0,FLOOR,480,4,"#8393b9");
+ for(let x=0;x<480;x+=24){
+  rect(x,FLOOR+9,21,2,"#344b70");
+  rect(x+8,FLOOR+21,2,13,"#273a5b");
+ }
+ rect(0,229,480,11,"#080f21");
+}
+
+function drawWeapon(p,x,y,angle,kind){
+ c.save();c.translate(x,y);c.rotate(angle);
+ if(kind==="daggers"){
+  // Two separate blades
+  rect(-2,-2,5,5,"#b8dfff");
+  rect(1,-9,3,10,"#5d779b");
+  rect(3,-22,3,14,"#e6f7ff");
+  rect(8,0,4,5,"#b8dfff");
+  rect(10,-7,3,9,"#5d779b");
+  rect(12,-19,3,13,"#e6f7ff");
+  rect(2,-22,4,3,"#26dfff");
+ }else{
+  // Long sword
+  rect(-2,-3,7,7,"#b88a4d");
+  rect(3,-7,4,12,"#e3c17a");
+  rect(6,-49,5,44,"#d8e8ff");
+  rect(7,-53,3,5,"#ffffff");
+  rect(5,-45,2,35,"#7ce6ff");
+ }
+ c.restore();
 }
 
 function drawFighter(p){
- ctx.save();
- ctx.translate(p.x,p.y);
- ctx.scale(p.facing,1);
+ c.save();
+ c.translate(Math.round(p.x),Math.round(p.y));
+ c.scale(p.facing,1);
 
- let c=p.hitFlash>0?"white":p.color;
- let moving=Math.abs(p.vx)>.5&&p.onGround;
- let walk=moving?Math.sin(p.walk)*.65:0;
- let jumping=!p.onGround;
- let attackProgress=p.attack>0?
-  (p.weapon==="dagger"?(16-p.attack)/16:(39-p.attack)/39):0;
+ let color=p.hit>0&&Math.floor(frame/2)%2===0?"#ffffff":p.color;
+ let t=p.anim;
+ let bob=p.action==="idle"?Math.sin(t*.09)*1:
+  p.action==="walk"?Math.sin(t*.3)*2:
+  p.action==="run"?Math.sin(t*.5)*3:0;
+ let lean=p.action==="attack"?2:0;
+
+ if(p.action==="death"){
+  c.rotate(1.25);
+  rect(-10,-40,21,6,color);
+  rect(-17,-32,9,5,color);
+  c.restore();return;
+ }
+
+ // Scarf / trailing cloth
+ rect(-17,-91,13,4,color);
+ rect(-23,-88,10,3,color);
+ if(p.action==="run"||p.action==="dash"){
+  rect(-29,-84,13,3,color);
+  rect(-35,-80,9,3,color);
+ }
+
+ // Legs
+ let swing=(p.action==="walk"||p.action==="run")?Math.sin(t*.3)*5:0;
+ if(p.action==="jump"){swing=3;}
+ if(p.action==="victory")swing=Math.sin(t*.2)*3;
+ rect(-7+swing,-26,6,15,color);
+ rect(-12+swing,-12,12,5,color);
+ rect(2-swing,-26,6,15,color);
+ rect(0-swing,-12,12,5,color);
+
+ // Body
+ rect(-7,-64+bob,15,36,color);
+ rect(-9,-61+bob,19,6,color);
+ // Belt
+ rect(-7,-35+bob,15,4,p.weapon==="daggers"?"#57dfff":"#ffbd55");
+
+ // Head
+ rect(-8,-83+bob,17,17,color);
+ rect(-5,-87+bob,11,5,color);
+ // Face mask and eyes
+ rect(-7,-75+bob,15,5,"#091225");
+ rect(2,-74+bob,5,2,p.weapon==="daggers"?"#57eaff":"#ff7777");
+
+ // Arms
+ let armX=9,armY=-57+bob;
+ if(p.block){armX=13;armY=-76;}
+ if(p.action==="attack"){
+  armX=18;armY=-58+Math.sin((p.weapon==="daggers"?12-p.attack:27-p.attack)*.2)*-9;
+ }
+ if(p.action==="victory"){armX=13;armY=-85;}
+ rect(-12,-60+bob,5,18,color);
+ rect(-14,-45+bob,8,5,color);
+ rect(7,-61+bob,6,17,color);
+ rect(armX-2,armY,8,5,color);
+
+ // Weapons
+ if(p.weapon==="daggers"){
+  drawWeapon(p,armX+4,armY+3,-.3,"daggers");
+  drawWeapon(p,-14,-47+bob,.5,"daggers");
+ }else{
+  let angle=-.65;
+  if(p.action==="attack"){
+   let progress=(27-p.attack)/27;
+   angle=-1.8+progress*2.5;
+  }
+  if(p.block)angle=-1.3;
+  drawWeapon(p,armX+5,armY+2,angle,"sword");
+ }
+
+ // Block glow
+ if(p.block){
+  c.strokeStyle="#a9f4ff";c.lineWidth=2;
+  c.strokeRect(7,-83,18,35);
+ }
+ c.restore();
 
  // Ground shadow
- ctx.save();ctx.scale(1,.25);
- ctx.fillStyle="#0009";ctx.beginPath();
- ctx.ellipse(0,0,28,12,0,0,Math.PI*2);ctx.fill();
- ctx.restore();
-
- // Body lean
- let lean=p.attack>0?Math.sin(attackProgress*Math.PI)*.17:0;
- ctx.rotate(lean);
-
- // Legs with walking animation
- let legSwing=jumping?.3:walk;
- let leg1=[-7,0],leg2=[7,0];
- line(-5,-38,-10+legSwing*16,-18,c,6);
- line(-10+legSwing*16,-18,-13+legSwing*20,0,c,6);
- line(5,-38,10-legSwing*16,-18,c,6);
- line(10-legSwing*16,-18,13-legSwing*20,0,c,6);
-
- // Feet
- line(-13+legSwing*20,0,-20+legSwing*20,0,c,5);
- line(13-legSwing*20,0,20-legSwing*20,0,c,5);
-
- // Torso
- line(0,-42,0,-91,c,7);
-
- // Shoulder and head
- ctx.fillStyle=c;ctx.beginPath();
- ctx.arc(0,-105,12,0,Math.PI*2);ctx.fill();
-
- // Eyes
- ctx.fillStyle="#07101c";
- ctx.beginPath();ctx.arc(5,-107,2,0,Math.PI*2);ctx.fill();
-
- // Back arm
- line(0,-82,-17,-65,c,5);
- line(-17,-65,-20,-50,c,5);
-
- // Weapon arm
- let shoulder={x:0,y:-83};
- let hand={x:20,y:-67};
-
- if(p.block){
-  hand={x:24,y:-93};
- }else if(p.attack>0){
-  if(p.weapon==="dagger"){
-   hand.x=12+Math.sin(attackProgress*Math.PI)*35;
-   hand.y=-72-Math.sin(attackProgress*Math.PI)*15;
-  }else{
-   hand.x=18+Math.sin(attackProgress*Math.PI)*20;
-   hand.y=-64-Math.sin(attackProgress*Math.PI)*24;
-  }
- }else{
-  hand.x=17+walk*5;
-  hand.y=-64+walk*5;
- }
-
- line(shoulder.x,shoulder.y,hand.x,hand.y,c,6);
-
- // Weapon
- if(p.weapon==="dagger"){
-  line(hand.x,hand.y,hand.x+8,hand.y+3,"#b9c5d8",5);
-  line(hand.x+8,hand.y+3,hand.x+30,hand.y-2,"#e9f5ff",3);
- }else{
-  // Longsword handle and large blade
-  line(hand.x,hand.y,hand.x+9,hand.y+4,"#8d613b",6);
-  line(hand.x+6,hand.y-2,hand.x+14,hand.y+8,"#d6b56a",3);
-  let angle=p.attack>0
-   ?-1.25+attackProgress*2.1
-   :-0.85;
-  let length=95;
-  let ex=hand.x+Math.cos(angle)*length;
-  let ey=hand.y+Math.sin(angle)*length;
-  line(hand.x+10,hand.y,ex,ey,"#dce9f8",5);
-  line(hand.x+10,hand.y,ex,ey,"#ffffff",2);
-  line(ex,ey,ex-5,ey+8,"#9cb2ca",2);
- }
-
- // Block shield effect
- if(p.block){
-  ctx.strokeStyle="#8ceaff";ctx.lineWidth=3;
-  ctx.beginPath();ctx.arc(15,-80,35,-1.2,1.2);ctx.stroke();
- }
-
- ctx.restore();
-
- // Dash trail
- if(p.dash>0){
-  ctx.globalAlpha=.25;
-  ctx.fillStyle=p.color;
-  ctx.beginPath();ctx.ellipse(p.x-p.facing*20,p.y-55,22,40,0,0,Math.PI*2);ctx.fill();
-  ctx.globalAlpha=1;
- }
+ c.fillStyle="#050b18";
+ c.fillRect(p.x-11,FLOOR+1,23,2);
 }
 
-function drawArena(){
- let sky=ctx.createLinearGradient(0,0,0,H);
- sky.addColorStop(0,"#101b32");
- sky.addColorStop(1,"#263b57");
- ctx.fillStyle=sky;ctx.fillRect(0,0,W,H);
-
- // Moon
- ctx.fillStyle="#d5eaff";ctx.globalAlpha=.7;
- ctx.beginPath();ctx.arc(480,90,42,0,Math.PI*2);ctx.fill();
- ctx.globalAlpha=1;
-
- // Background buildings
- for(let i=0;i<12;i++){
-  let x=i*90-10;
-  let h=65+(i*37%85);
-  ctx.fillStyle="#172943";
-  ctx.fillRect(x,ground-h-25,65,h);
-  for(let j=0;j<3;j++){
-   ctx.fillStyle="#526b8a";
-   ctx.fillRect(x+12+j*16,ground-h-10,5,9);
-  }
- }
-
- // Ground
- ctx.fillStyle="#18283d";
- ctx.fillRect(0,ground,W,H-ground);
- ctx.strokeStyle="#526c89";ctx.lineWidth=3;
- ctx.beginPath();ctx.moveTo(0,ground);ctx.lineTo(W,ground);ctx.stroke();
-
- for(let i=0;i<W;i+=40){
-  ctx.strokeStyle="#263c56";ctx.lineWidth=1;
-  ctx.beginPath();ctx.moveTo(i,ground+12);ctx.lineTo(i+25,ground+12);ctx.stroke();
- }
-
- // Center line
- ctx.strokeStyle="#52718f";ctx.globalAlpha=.3;
- ctx.beginPath();ctx.moveTo(480,ground);ctx.lineTo(480,ground+90);ctx.stroke();
- ctx.globalAlpha=1;
-}
-
-function updateParticles(){
+function effects(){
  for(let i=particles.length-1;i>=0;i--){
-  let p=particles[i];
-  p.x+=p.vx;p.y+=p.vy;p.vy+=.2;p.life--;
-  ctx.globalAlpha=Math.max(0,p.life/30);
-  ctx.fillStyle=p.color;
-  ctx.fillRect(p.x,p.y,p.size,p.size);
-  ctx.globalAlpha=1;
-  if(p.life<=0)particles.splice(i,1);
+  let a=particles[i];a.x+=a.vx;a.y+=a.vy;a.life--;
+  rect(a.x,a.y,2,2,a.color);
+  if(a.life<=0)particles.splice(i,1);
+ }
+ if(comboLife>0){
+  comboLife--;
+  c.font="bold 17px monospace";
+  c.fillStyle="#32d9ff";
+  c.fillText(comboText,12,92);
  }
 }
 
 function loop(){
  frame++;
- ctx.save();
+ if(!ended){
+  updateFighter(p1,p2,{
+   left:"a",right:"d",jump:"w",attack:"f",
+   block:"g",dash:"s",run:"shift"
+  });
+  updateFighter(p2,p1,{
+   left:"arrowleft",right:"arrowright",jump:"arrowup",
+   attack:"l",block:"k",dash:"arrowdown",run:"control"
+  });
+
+  if(Date.now()-lastSecond>=1000){
+   time=Math.max(0,time-1);lastSecond=Date.now();
+   document.getElementById("timer").textContent=time;
+   if(time===0){
+    ended=true;
+    document.getElementById("message").textContent=
+     p1.health===p2.health?"DRAW!":
+     p1.health>p2.health?"PLAYER 1 WINS!":"PLAYER 2 WINS!";
+   }
+  }
+ }
+
+ c.save();
  if(shake>0){
-  ctx.translate((Math.random()-.5)*shake,(Math.random()-.5)*shake);
+  c.translate((Math.random()-.5)*shake,(Math.random()-.5)*shake);
   shake*=.8;
  }
- drawArena();
-
- if(!gameOver){
-  updateFighter(p1,p2,"a","d","w","f","g","s");
-  updateFighter(p2,p1,"arrowleft","arrowright","arrowup","l","k","arrowdown");
- }
-
- drawFighter(p1);
- drawFighter(p2);
- updateParticles();
-
- ctx.restore();
+ background();
+ drawFighter(p1);drawFighter(p2);
+ effects();
+ c.restore();
  requestAnimationFrame(loop);
 }
-resetGame();
+
+restart();
 loop();
 </script>
 </body>
