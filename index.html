@@ -1,483 +1,431 @@
 
 <!DOCTYPE html>
-<html lang="en">
+<html>
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Shadow Warriors - Pixel Battle</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Shadow Warriors - Pixel Ninja</title>
 <style>
 *{box-sizing:border-box}
-body{
- margin:0;background:#070d20;color:white;
- font-family:Arial,sans-serif;text-align:center;
-}
-h1{color:#54caff;letter-spacing:4px;margin:18px 0 4px}
-.sub{color:#91a9d0;margin-bottom:14px}
-.game{
- width:min(1000px,96vw);margin:auto;padding:12px;
- background:#101a31;border:2px solid #294c79;
- border-radius:12px;box-shadow:0 0 30px #061a39;
-}
-.hud{display:flex;align-items:center;justify-content:space-between;gap:10px}
-.hudplayer{width:43%;text-align:left}
-.hudplayer.right{text-align:right}
-.name{font-weight:bold;font-size:14px;margin-bottom:5px}
-.bar{height:17px;background:#26344e;border:2px solid #516b91}
-.fill{height:100%;width:100%;transition:width .2s}
-#health1{background:#12d9ff}
-#health2{background:#ff344e}
-.timer{
- font-size:25px;font-weight:900;background:#080d1c;
- border:3px solid #4c79bd;padding:5px 13px;
-}
-canvas{
- display:block;width:100%;height:auto;margin-top:10px;
- image-rendering:pixelated;border:2px solid #304d75;
- background:#101a35;
-}
-#message{height:28px;margin:9px;color:#ffe78a;font-weight:bold;font-size:19px}
-button{
- background:#087fc8;color:white;border:0;border-radius:7px;
- padding:11px 24px;font-weight:bold;cursor:pointer;margin:5px;
-}
-button:hover{background:#13a6f3}
+body{margin:0;background:#050b1c;color:white;text-align:center;font-family:Arial}
+h1{color:#35caff;letter-spacing:5px;margin:18px 0 4px}
+.sub{color:#a9c7ed;margin-bottom:15px}
+.game{width:min(1100px,97vw);margin:auto;background:#101a32;padding:12px;border:2px solid #315681;border-radius:12px}
+.hud{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.player{width:43%;text-align:left}
+.player.right{text-align:right}
+.name{font-weight:bold;font-size:14px;margin-bottom:6px}
+.bar{height:19px;background:#26354d;border:2px solid #607da4}
+.fill{height:100%;transition:width .15s}
+#hp1{background:#16dfff}
+#hp2{background:#ff3655}
+.timer{font-size:28px;font-weight:bold;border:3px solid #5688c5;background:#080e1d;padding:4px 15px}
+canvas{width:100%;height:auto;display:block;margin-top:12px;border:2px solid #344e78;image-rendering:pixelated}
+#message{height:28px;margin:9px;color:#ffe78a;font-size:19px;font-weight:bold}
+button{background:#087fc8;color:white;border:0;border-radius:7px;padding:12px 25px;font-weight:bold;cursor:pointer}
 .controls{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
-.panel{
- background:#091326;border:1px solid #253c5d;
- padding:12px;border-radius:8px;text-align:left;
- font-size:13px;line-height:1.8;color:#b9cee9
-}
+.panel{background:#091326;padding:12px;text-align:left;border:1px solid #304867;border-radius:8px;color:#c5d9ef;font-size:13px;line-height:1.8}
 .panel b{color:white}
-@media(max-width:550px){.controls{grid-template-columns:1fr}.name{font-size:11px}}
+@media(max-width:550px){.controls{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
-
 <h1>SHADOW WARRIORS</h1>
 <div class="sub">PIXEL NINJA BATTLE — DUAL DAGGERS VS LONGSWORD</div>
-
 <div class="game">
  <div class="hud">
-  <div class="hudplayer">
-   <div class="name">🔵 P1 — DUAL DAGGERS</div>
-   <div class="bar"><div class="fill" id="health1"></div></div>
+  <div class="player">
+   <div class="name">🔵 PLAYER 1 — DUAL DAGGERS</div>
+   <div class="bar"><div class="fill" id="hp1"></div></div>
   </div>
   <div class="timer" id="timer">99</div>
-  <div class="hudplayer right">
-   <div class="name">🔴 P2 — LONGSWORD</div>
-   <div class="bar"><div class="fill" id="health2"></div></div>
+  <div class="player right">
+   <div class="name">🔴 PLAYER 2 — LONGSWORD</div>
+   <div class="bar"><div class="fill" id="hp2"></div></div>
   </div>
  </div>
-
- <canvas id="screen" width="480" height="240"></canvas>
+ <canvas id="game" width="960" height="480"></canvas>
  <div id="message">READY? FIGHT!</div>
  <button onclick="restart()">RESTART BATTLE</button>
-
  <div class="controls">
-  <div class="panel">
-   <b style="color:#46d9ff">PLAYER 1 — BLUE NINJA</b><br>
-   A / D — Move<br>
-   W — Jump<br>
-   F — Attack / 3-hit dagger combo<br>
-   G — Block<br>
-   S — Dash
-  </div>
-  <div class="panel">
-   <b style="color:#ff687b">PLAYER 2 — RED WARRIOR</b><br>
-   ← / → — Move<br>
-   ↑ — Jump<br>
-   L — Heavy longsword combo<br>
-   K — Block<br>
-   ↓ — Dash
-  </div>
+  <div class="panel"><b style="color:#36d9ff">PLAYER 1 — BLUE NINJA</b><br>
+  A / D: Move<br>W: Jump<br>F: Quick dagger combo<br>G: Block<br>S: Dash</div>
+  <div class="panel"><b style="color:#ff6679">PLAYER 2 — RED NINJA</b><br>
+  ← / →: Move<br>↑: Jump<br>L: Heavy sword combo<br>K: Block<br>↓: Dash</div>
  </div>
 </div>
-
 <script>
-const canvas=document.getElementById("screen");
-const c=canvas.getContext("2d");
-c.imageSmoothingEnabled=false;
-
-const W=480,H=240,FLOOR=190;
+const canvas=document.getElementById("game"),ctx=canvas.getContext("2d");
+const W=960,H=480,FLOOR=390;
 const keys={};
-let p1,p2,particles=[],frame=0,shake=0;
-let ended=false,time=99,lastSecond=Date.now(),timerId;
-let comboText="",comboLife=0;
+let p1,p2,particles=[],frame=0,shake=0,ended=false,time=99;
+let lastTime=Date.now(),comboLabel="",comboLife=0;
 
-function fighter(x,color,weapon){
- return {
-  x,y:FLOOR,vx:0,vy:0,health:100,
-  color,weapon,facing:1,
-  action:"idle",anim:0,
-  attack:0,cooldown:0,combo:0,
-  block:false,dash:0,hit:0,
-  grounded:true,hitDone:false,
-  death:false
- };
+function makeFighter(x,color,weapon){
+ return {x,y:FLOOR,vx:0,vy:0,health:100,color,weapon,
+ facing:1,action:"idle",anim:0,attack:0,cool:0,
+ combo:0,block:false,dash:0,hit:0,grounded:true,
+ hitDone:false,death:false};
 }
-
 function restart(){
- p1=fighter(125,"#19caff","daggers");
- p2=fighter(355,"#ff344e","sword");
+ p1=makeFighter(260,"#13caff","daggers");
+ p2=makeFighter(700,"#ff304f","sword");
  p1.facing=1;p2.facing=-1;
- particles=[];ended=false;time=99;shake=0;
- comboText="";comboLife=0;lastSecond=Date.now();
+ particles=[];shake=0;ended=false;time=99;
+ comboLabel="";comboLife=0;lastTime=Date.now();
+ document.getElementById("timer").textContent="99";
  document.getElementById("message").textContent="READY? FIGHT!";
- updateHealth();
+ bars();
 }
-function updateHealth(){
- document.getElementById("health1").style.width=p1.health+"%";
- document.getElementById("health2").style.width=p2.health+"%";
+function bars(){
+ document.getElementById("hp1").style.width=p1.health+"%";
+ document.getElementById("hp2").style.width=p2.health+"%";
 }
-function keyName(e){return e.key.toLowerCase()}
 window.addEventListener("keydown",e=>{
- let k=keyName(e);
+ let k=e.key.toLowerCase();
  if(["arrowleft","arrowright","arrowup","arrowdown"," "].includes(k))e.preventDefault();
- keys[k]=true;
- if(k==="r")restart();
+ keys[k]=true;if(k==="r")restart();
 });
-window.addEventListener("keyup",e=>keys[keyName(e)]=false);
+window.addEventListener("keyup",e=>keys[e.key.toLowerCase()]=false);
 
-function burst(x,y,color,n=10){
- for(let i=0;i<n;i++){
-  particles.push({
-   x,y,vx:(Math.random()-.5)*4,
-   vy:(Math.random()-.5)*4,
-   life:12+Math.random()*12,color
-  });
- }
+function burst(x,y,color,n=15){
+ for(let i=0;i<n;i++)particles.push({
+  x,y,vx:(Math.random()-.5)*12,vy:(Math.random()-.6)*10,
+  life:15+Math.random()*18,color,size:3+Math.random()*5
+ });
 }
 function attack(p){
- if(ended||p.cooldown>0||p.attack>0||p.death||p.block)return;
- p.combo=(p.combo%3)+1;
- p.attack=p.weapon==="daggers"?12:27;
- p.cooldown=p.weapon==="daggers"?17:37;
- p.hitDone=false;
- p.action="attack";
- p.anim=0;
+ if(ended||p.cool>0||p.attack>0||p.block)return;
+ p.combo=p.combo%3+1;
+ p.attack=p.weapon==="daggers"?15:34;
+ p.cool=p.weapon==="daggers"?19:43;
+ p.hitDone=false;p.action="attack";
 }
-function finish(winner){
+function win(p){
  if(ended)return;
- ended=true;
- winner.action="victory";
- let loser=winner===p1?p2:p1;
- loser.action="death";
+ ended=true;p.action="victory";
+ let loser=p===p1?p2:p1;
+ loser.action="death";loser.death=true;
  document.getElementById("message").textContent=
-  winner===p1?"PLAYER 1 WINS!":"PLAYER 2 WINS!";
+ p===p1?"PLAYER 1 WINS!":"PLAYER 2 WINS!";
 }
-
-function updateFighter(p,enemy,controls){
- if(ended&&p.action!=="victory"&&p.action!=="death")return;
+function update(p,e,k){
  p.anim++;
- p.cooldown=Math.max(0,p.cooldown-1);
- p.hit=Math.max(0,p.hit-1);
- p.attack=Math.max(0,p.attack-1);
- p.dash=Math.max(0,p.dash-1);
+ p.cool=Math.max(0,p.cool-1);p.hit=Math.max(0,p.hit-1);
+ p.attack=Math.max(0,p.attack-1);p.dash=Math.max(0,p.dash-1);
+ if(p.death||p.action==="victory")return;
+ if(ended)return;
+ p.facing=e.x>p.x?1:-1;
+ let move=(keys[k.r]?1:0)-(keys[k.l]?1:0);
+ p.block=keys[k.b]&&p.grounded&&p.attack===0;
+ if(p.block){p.action="block";p.vx*=.7}
+ else if(p.hit>0){p.action="hurt"}
+ else if(p.attack>0){p.action="attack";p.vx*=.86}
+ else if(p.dash>0){p.action="dash"}
+ else if(move){
+  p.vx=move*(keys[k.run]?5.2:3.1);
+  p.action=keys[k.run]?"run":"walk";
+ }else{p.vx*=.75;p.action="idle"}
 
- if(p.action==="death"||p.death)return;
- if(p.action==="victory")return;
-
- p.facing=enemy.x>p.x?1:-1;
- let move=(keys[controls.right]?1:0)-(keys[controls.left]?1:0);
-
- p.block=keys[controls.block]&&p.grounded&&p.attack===0;
- if(p.block){
-  p.action="block";p.vx*=.65;
- }else if(p.attack>0){
-  p.action="attack";p.vx*=.85;
- }else if(p.hit>0){
-  p.action="hurt";
- }else if(p.dash>0){
-  p.action="dash";
- }else{
-  if(move!==0){
-   p.vx=move*(keys[controls.run]?3.7:2.1);
-   p.action=keys[controls.run]?"run":"walk";
-  }else{
-   p.vx*=.72;
-   p.action="idle";
-  }
+ if(keys[k.j]&&p.grounded&&!p.block&&p.attack===0){
+  p.vy=-14;p.grounded=false;p.action="jump";
+  burst(p.x,FLOOR,p.color,8);
  }
-
- if(keys[controls.jump]&&p.grounded&&!p.block&&p.attack===0){
-  p.vy=-7.5;p.grounded=false;p.action="jump";
-  burst(p.x,FLOOR,p.color,5);
+ if(keys[k.d]&&p.dash===0&&!p.block&&p.cool===0){
+  p.dash=10;p.vx=(move||p.facing)*12;p.action="dash";
+  burst(p.x,FLOOR-50,p.color,7);
  }
- if(keys[controls.dash]&&p.dash===0&&p.cooldown===0&&!p.block){
-  p.dash=9;p.vx=move!==0?move*7:p.facing*7;
-  p.action="dash";burst(p.x,p.y-25,p.color,5);
- }
- if(keys[controls.attack])attack(p);
+ if(keys[k.a])attack(p);
 
- p.vy+=.32;
- p.x+=p.vx;
- p.y+=p.vy;
- if(p.y>=FLOOR){
-  p.y=FLOOR;p.vy=0;p.grounded=true;
- }
- p.x=Math.max(22,Math.min(W-22,p.x));
+ p.vy+=.65;p.x+=p.vx;p.y+=p.vy;
+ if(p.y>=FLOOR){p.y=FLOOR;p.vy=0;p.grounded=true}
+ p.x=Math.max(75,Math.min(885,p.x));
 
- // Hit detection
  if(p.attack>0&&!p.hitDone){
-  let total=p.weapon==="daggers"?12:27;
+  let total=p.weapon==="daggers"?15:34;
   let progress=(total-p.attack)/total;
-  if(progress>.35&&progress<.8){
-   let reach=p.weapon==="daggers"?48:70;
-   if(Math.abs(enemy.x-p.x)<reach &&
-      (enemy.x-p.x)*p.facing>0){
+  if(progress>.3&&progress<.85){
+   let reach=p.weapon==="daggers"?100:155;
+   if(Math.abs(e.x-p.x)<reach&&(e.x-p.x)*p.facing>0){
     p.hitDone=true;
-    let blocked=enemy.block;
-    let damage=p.weapon==="daggers"?6:16;
-    if(blocked)damage=p.weapon==="daggers"?1:4;
-    enemy.health=Math.max(0,enemy.health-damage);
-    enemy.hit=blocked?5:12;
-    enemy.vx=p.facing*(blocked?1.2:4);
-    if(!blocked)enemy.vy=-2.5;
-    enemy.action="hurt";
-    burst(enemy.x,enemy.y-30,blocked?"#fff1a8":"#ffffff",blocked?5:13);
-    shake=blocked?1:3;
-    comboText=p.weapon==="daggers"?
-     p.combo+" HIT DAGGER COMBO!":"HEAVY SWORD STRIKE!";
-    comboLife=45;
-    updateHealth();
-    if(enemy.health<=0){
-     enemy.action="death";enemy.death=true;finish(p);
-    }
+    let blocked=e.block;
+    let damage=p.weapon==="daggers"?7:19;
+    if(blocked)damage=3;
+    e.health=Math.max(0,e.health-damage);
+    e.hit=blocked?7:15;
+    e.vx=p.facing*(blocked?3:9);
+    if(!blocked)e.vy=-5;
+    burst(e.x,e.y-100,blocked?"#ffe78a":"#ffffff",blocked?9:25);
+    shake=blocked?3:10;bars();
+    comboLabel=p.weapon==="daggers"?p.combo+" HIT COMBO!":"HEAVY SWORD STRIKE!";
+    comboLife=50;
+    if(e.health<=0)win(p);
    }
   }
  }
 }
 
 function rect(x,y,w,h,color){
- c.fillStyle=color;c.fillRect(Math.round(x),Math.round(y),w,h);
+ ctx.fillStyle=color;ctx.fillRect(Math.round(x),Math.round(y),w,h);
 }
-function pixelLine(x1,y1,x2,y2,color,width=3){
- c.strokeStyle=color;c.lineWidth=width;c.lineCap="square";
- c.beginPath();c.moveTo(Math.round(x1),Math.round(y1));
- c.lineTo(Math.round(x2),Math.round(y2));c.stroke();
+function glow(color,blur){
+ ctx.shadowColor=color;ctx.shadowBlur=blur;
 }
-
+function line(x1,y1,x2,y2,color,width){
+ ctx.strokeStyle=color;ctx.lineWidth=width;
+ ctx.lineCap="square";ctx.beginPath();
+ ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.stroke();
+}
 function background(){
- let sky=c.createLinearGradient(0,0,0,H);
- sky.addColorStop(0,"#09142e");
- sky.addColorStop(1,"#263d70");
- c.fillStyle=sky;c.fillRect(0,0,W,H);
-
+ let g=ctx.createLinearGradient(0,0,0,H);
+ g.addColorStop(0,"#07142f");g.addColorStop(1,"#263f70");
+ ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
  // Stars
- for(let i=0;i<35;i++){
-  let x=(i*79)%W,y=(i*37)%125;
-  rect(x,y,1,1,"#9ab9ff");
+ for(let i=0;i<90;i++){
+  rect((i*137)%W,(i*67)%250,2,2,"#8daeea");
  }
- // Moon
- c.fillStyle="#d9e9ff";c.beginPath();c.arc(240,53,31,0,Math.PI*2);c.fill();
- c.fillStyle="#bacaf0";c.fillRect(222,38,5,4);c.fillRect(248,60,7,5);
-
- // Distant mountains
- c.fillStyle="#182d56";
- c.beginPath();c.moveTo(0,130);c.lineTo(60,77);c.lineTo(115,132);
- c.lineTo(180,85);c.lineTo(260,135);c.lineTo(340,80);
- c.lineTo(420,130);c.lineTo(480,85);c.lineTo(480,190);
- c.lineTo(0,190);c.fill();
-
- // Temple
- rect(190,91,100,69,"#101d3b");
- rect(177,86,126,8,"#080f26");
- rect(202,72,76,18,"#14294d");
- rect(187,68,106,6,"#070e24");
- rect(215,100,10,18,"#ff653f");
- rect(255,100,10,18,"#ff653f");
- rect(234,116,12,44,"#080f20");
-
- // Cherry blossom trees
+ // Large moon
+ glow("#a7caff",25);
+ ctx.fillStyle="#dbeaff";ctx.beginPath();ctx.arc(480,110,72,0,Math.PI*2);ctx.fill();
+ ctx.shadowBlur=0;
+ rect(450,75,12,8,"#b4c9ed");rect(500,125,18,10,"#b4c9ed");
+ rect(470,155,8,8,"#b4c9ed");
+ // Mountains
+ ctx.fillStyle="#172b51";ctx.beginPath();
+ ctx.moveTo(0,290);ctx.lineTo(150,170);ctx.lineTo(290,290);
+ ctx.lineTo(420,180);ctx.lineTo(570,290);ctx.lineTo(740,170);
+ ctx.lineTo(960,290);ctx.lineTo(960,390);ctx.lineTo(0,390);ctx.fill();
+ // Temple roof
+ rect(380,170,200,125,"#0b1832");
+ rect(350,163,260,12,"#080f24");
+ rect(390,145,180,17,"#172e54");
+ rect(370,137,220,9,"#080f24");
+ rect(410,190,24,40,"#ff624b");rect(526,190,24,40,"#ff624b");
+ rect(470,220,24,75,"#080f24");
+ // Windows
+ for(let x of [414,450,510,546]){
+  rect(x,196,12,24,"#ff874e");rect(x+3,196,4,24,"#ffc16a");
+ }
+ // Blossom trees
  for(let side of [0,1]){
-  let x=side?448:28;
-  pixelLine(x,155,x+(side?-10:12),72,"#392b50",7);
-  for(let j=0;j<13;j++){
-   let bx=x+(Math.sin(j*8)*25);
-   let by=75+(j*13%60);
-   rect(bx,by,7,5,j%2?"#b95aaf":"#df82c8");
-   rect(bx+5,by-3,5,4,"#e9a0d9");
+  let x=side?900:60;
+  line(x,390,x+(side?-45:45),130,"#493047",17);
+  line(x+(side?-20:20),265,x+(side?-100:100),180,"#493047",11);
+  for(let j=0;j<65;j++){
+   let bx=x+(Math.sin(j*17)*115);
+   let by=120+(j*31%160);
+   rect(bx,by,9,7,j%3===0?"#f19bd9":j%2?"#bc63b6":"#dd83ce");
+   if(j%4===0)rect(bx+6,by-5,6,6,"#ffd0ef");
   }
  }
  // Lanterns
- for(let x of [44,436]){
-  rect(x-9,116,18,28,"#392b42");
-  rect(x-7,120,14,19,"#ff9b37");
-  rect(x-5,123,10,13,"#ffd36c");
-  rect(x-11,114,22,3,"#111b30");
-  rect(x-11,143,22,3,"#111b30");
+ for(let x of [100,860]){
+  rect(x-20,260,40,55,"#20233c");
+  glow("#ff8c32",18);rect(x-14,269,28,37,"#ff9b35");
+  rect(x-9,275,18,25,"#ffe078");ctx.shadowBlur=0;
+  rect(x-25,255,50,7,"#111a2d");
+  rect(x-25,315,50,7,"#111a2d");
  }
- // Bridge floor
- rect(0,FLOOR,480,50,"#17243c");
- rect(0,FLOOR,480,4,"#8393b9");
- for(let x=0;x<480;x+=24){
-  rect(x,FLOOR+9,21,2,"#344b70");
-  rect(x+8,FLOOR+21,2,13,"#273a5b");
+ // Bridge
+ rect(0,FLOOR,960,90,"#17243d");
+ rect(0,FLOOR,960,7,"#899ab8");
+ for(let x=0;x<960;x+=48){
+  rect(x,FLOOR+17,44,4,"#415a7b");
+  rect(x+20,FLOOR+29,3,27,"#2a3d5b");
+  rect(x+5,FLOOR+62,40,3,"#304768");
  }
- rect(0,229,480,11,"#080f21");
+ rect(0,472,960,8,"#070d1c");
 }
 
-function drawWeapon(p,x,y,angle,kind){
- c.save();c.translate(x,y);c.rotate(angle);
- if(kind==="daggers"){
-  // Two separate blades
-  rect(-2,-2,5,5,"#b8dfff");
-  rect(1,-9,3,10,"#5d779b");
-  rect(3,-22,3,14,"#e6f7ff");
-  rect(8,0,4,5,"#b8dfff");
-  rect(10,-7,3,9,"#5d779b");
-  rect(12,-19,3,13,"#e6f7ff");
-  rect(2,-22,4,3,"#26dfff");
- }else{
-  // Long sword
-  rect(-2,-3,7,7,"#b88a4d");
-  rect(3,-7,4,12,"#e3c17a");
-  rect(6,-49,5,44,"#d8e8ff");
-  rect(7,-53,3,5,"#ffffff");
-  rect(5,-45,2,35,"#7ce6ff");
- }
- c.restore();
+function weaponDagger(x,y,angle){
+ ctx.save();ctx.translate(x,y);ctx.rotate(angle);
+ glow("#14cfff",12);
+ rect(-5,-5,13,9,"#283b60");
+ rect(4,-14,8,12,"#d3f6ff");
+ rect(8,-33,7,22,"#f5ffff");
+ rect(9,-37,5,6,"#23dfff");
+ ctx.shadowBlur=0;ctx.restore();
+}
+function weaponSword(x,y,angle){
+ ctx.save();ctx.translate(x,y);ctx.rotate(angle);
+ glow("#ff425f",15);
+ rect(-8,-7,20,10,"#87552f");
+ rect(6,-13,8,18,"#edc47b");
+ rect(12,-120,12,110,"#dcecff");
+ rect(14,-126,8,12,"#ffffff");
+ rect(12,-110,4,83,"#ff6681");
+ ctx.shadowBlur=0;ctx.restore();
 }
 
 function drawFighter(p){
- c.save();
- c.translate(Math.round(p.x),Math.round(p.y));
- c.scale(p.facing,1);
-
- let color=p.hit>0&&Math.floor(frame/2)%2===0?"#ffffff":p.color;
- let t=p.anim;
- let bob=p.action==="idle"?Math.sin(t*.09)*1:
-  p.action==="walk"?Math.sin(t*.3)*2:
-  p.action==="run"?Math.sin(t*.5)*3:0;
- let lean=p.action==="attack"?2:0;
+ ctx.save();ctx.translate(Math.round(p.x),Math.round(p.y));
+ ctx.scale(p.facing,1);
+ const t=p.anim;
+ let bob=p.action==="idle"?Math.sin(t*.09)*2:
+ p.action==="walk"?Math.sin(t*.3)*5:
+ p.action==="run"?Math.sin(t*.5)*8:0;
+ let swing=(p.action==="walk"||p.action==="run")?Math.sin(t*.3)*9:0;
+ let col=p.hit>0&&Math.floor(frame/2)%2===0?"#ffffff":p.color;
+ let jumping=!p.grounded;
 
  if(p.action==="death"){
-  c.rotate(1.25);
-  rect(-10,-40,21,6,color);
-  rect(-17,-32,9,5,color);
-  c.restore();return;
+  ctx.rotate(1.35);
+  rect(-55,-20,110,17,col);rect(-70,-5,38,12,col);
+  ctx.restore();return;
  }
-
- // Scarf / trailing cloth
- rect(-17,-91,13,4,color);
- rect(-23,-88,10,3,color);
+ // Scarf with animated tails
+ glow(p.color,12);
+ rect(-55,-166,32,12,col);
+ rect(-77,-157,30,9,col);
+ rect(-96,-149,24,7,col);
  if(p.action==="run"||p.action==="dash"){
-  rect(-29,-84,13,3,color);
-  rect(-35,-80,9,3,color);
+  rect(-110,-145,28,8,col);rect(-130,-138,23,6,col);
  }
+ ctx.shadowBlur=0;
 
- // Legs
- let swing=(p.action==="walk"||p.action==="run")?Math.sin(t*.3)*5:0;
- if(p.action==="jump"){swing=3;}
- if(p.action==="victory")swing=Math.sin(t*.2)*3;
- rect(-7+swing,-26,6,15,color);
- rect(-12+swing,-12,12,5,color);
- rect(2-swing,-26,6,15,color);
- rect(0-swing,-12,12,5,color);
+ // Boots
+ rect(-36+swing,-18,38,15,"#080f24");
+ rect(-41+swing,-7,48,8,col);
+ rect(8-swing,-18,37,15,"#080f24");
+ rect(5-swing,-7,49,8,col);
+ rect(-30+swing,-3,40,5,"#b3d9ef");
+ rect(15-swing,-3,35,5,"#b3d9ef");
 
- // Body
- rect(-7,-64+bob,15,36,color);
- rect(-9,-61+bob,19,6,color);
- // Belt
- rect(-7,-35+bob,15,4,p.weapon==="daggers"?"#57dfff":"#ffbd55");
+ // Legs and armour
+ rect(-31+swing,-72,27,57,col);
+ rect(-28+swing,-57,22,12,"#111a31");
+ rect(9-swing,-72,27,57,col);
+ rect(12-swing,-57,22,12,"#111a31");
+ rect(-31+swing,-29,28,12,"#273d61");
+ rect(10-swing,-29,28,12,"#273d61");
 
- // Head
- rect(-8,-83+bob,17,17,color);
- rect(-5,-87+bob,11,5,color);
- // Face mask and eyes
- rect(-7,-75+bob,15,5,"#091225");
- rect(2,-74+bob,5,2,p.weapon==="daggers"?"#57eaff":"#ff7777");
+ // Waist belt
+ rect(-36,-87+bob,76,15,"#10192d");
+ rect(-12,-87+bob,25,15,p.weapon==="daggers"?"#35dfff":"#ffbf57");
+ rect(-5,-84+bob,10,8,"#e9f2ff");
+
+ // Torso with layered armour
+ rect(-39,-158+bob,78,73,col);
+ rect(-32,-151+bob,64,51,"#111b31");
+ rect(-25,-147+bob,50,35,col);
+ rect(-37,-126+bob,74,12,"#243958");
+ rect(-25,-117+bob,50,8,"#0a1428");
+ rect(-7,-153+bob,14,49,"#d3e9ff");
+ rect(-3,-151+bob,6,45,p.weapon==="daggers"?"#23dfff":"#ff5168");
+
+ // Shoulder plates
+ rect(-49,-154+bob,22,26,col);
+ rect(27,-154+bob,22,26,col);
+ rect(-46,-151+bob,16,8,"#c2eaff");
+ rect(30,-151+bob,16,8,"#c2eaff");
+
+ // Head and mask
+ rect(-31,-205+bob,62,49,col);
+ rect(-24,-214+bob,48,13,col);
+ rect(-35,-197+bob,70,12,"#10172b");
+ rect(-28,-181+bob,56,18,"#10172b");
+ // Eyes
+ glow(p.weapon==="daggers"?"#1eeaff":"#ff304f",16);
+ rect(5,-194+bob,18,6,p.weapon==="daggers"?"#9cfaff":"#ffb5bf");
+ rect(-22,-194+bob,15,5,p.weapon==="daggers"?"#1eeaff":"#ff405c");
+ ctx.shadowBlur=0;
+ // Headband
+ rect(-36,-211+bob,73,8,col);
+ rect(28,-207+bob,28,7,col);
+ rect(49,-201+bob,22,5,col);
 
  // Arms
- let armX=9,armY=-57+bob;
- if(p.block){armX=13;armY=-76;}
+ let armY=-137+bob,frontX=47,frontY=-115;
+ if(p.block){frontX=25;frontY=-171}
  if(p.action==="attack"){
-  armX=18;armY=-58+Math.sin((p.weapon==="daggers"?12-p.attack:27-p.attack)*.2)*-9;
+  let total=p.weapon==="daggers"?15:34;
+  let prog=(total-p.attack)/total;
+  frontX=35+Math.sin(prog*Math.PI)*52;
+  frontY=-130-Math.sin(prog*Math.PI)*45;
  }
- if(p.action==="victory"){armX=13;armY=-85;}
- rect(-12,-60+bob,5,18,color);
- rect(-14,-45+bob,8,5,color);
- rect(7,-61+bob,6,17,color);
- rect(armX-2,armY,8,5,color);
+ if(p.action==="victory"){frontX=35;frontY=-208}
+ // Rear arm
+ rect(-48,armY,22,49,col);
+ rect(-53,armY+36,29,16,"#111a30");
+ rect(-53,armY+36,29,6,col);
+ // Front arm
+ rect(25,-151+bob,25,48,col);
+ rect(frontX-8,frontY,25,20,col);
+ rect(frontX-5,frontY+10,19,13,"#111a30");
+ rect(frontX-4,frontY+8,18,8,col);
 
- // Weapons
+ // Weapons: two daggers or one oversized longsword
  if(p.weapon==="daggers"){
-  drawWeapon(p,armX+4,armY+3,-.3,"daggers");
-  drawWeapon(p,-14,-47+bob,.5,"daggers");
+  weaponDagger(frontX+12,frontY+15,-.65);
+  weaponDagger(-52,-99+bob,-.9);
  }else{
-  let angle=-.65;
+  let angle=-.5;
   if(p.action==="attack"){
-   let progress=(27-p.attack)/27;
-   angle=-1.8+progress*2.5;
+   let prog=(34-p.attack)/34;
+   angle=-2.5+prog*3.1;
   }
-  if(p.block)angle=-1.3;
-  drawWeapon(p,armX+5,armY+2,angle,"sword");
+  if(p.block)angle=-1.5;
+  weaponSword(frontX+14,frontY+10,angle);
  }
 
- // Block glow
+ // Block aura
  if(p.block){
-  c.strokeStyle="#a9f4ff";c.lineWidth=2;
-  c.strokeRect(7,-83,18,35);
+  glow("#a4f6ff",18);
+  ctx.strokeStyle="#c5faff";ctx.lineWidth=5;
+  ctx.strokeRect(20,-210,80,100);
+  ctx.shadowBlur=0;
  }
- c.restore();
+ // Victory sparkles
+ if(p.action==="victory"&&frame%8<4){
+  burst(p.x-25,p.y-180,p.color,2);
+ }
+ ctx.restore();
 
- // Ground shadow
- c.fillStyle="#050b18";
- c.fillRect(p.x-11,FLOOR+1,23,2);
+ // Shadow
+ ctx.fillStyle="#060b17";ctx.fillRect(p.x-55,FLOOR+3,110,8);
 }
 
-function effects(){
+function drawEffects(){
  for(let i=particles.length-1;i>=0;i--){
-  let a=particles[i];a.x+=a.vx;a.y+=a.vy;a.life--;
-  rect(a.x,a.y,2,2,a.color);
+  let a=particles[i];a.x+=a.vx;a.y+=a.vy;a.vy+=.2;a.life--;
+  ctx.globalAlpha=Math.max(0,a.life/25);
+  glow(a.color,9);rect(a.x,a.y,a.size,a.size,a.color);ctx.shadowBlur=0;
+  ctx.globalAlpha=1;
   if(a.life<=0)particles.splice(i,1);
  }
  if(comboLife>0){
   comboLife--;
-  c.font="bold 17px monospace";
-  c.fillStyle="#32d9ff";
-  c.fillText(comboText,12,92);
+  ctx.save();ctx.font="italic bold 42px Arial";
+  glow("#00bfff",18);ctx.fillStyle="#28dfff";
+  ctx.fillText(comboLabel,28,165);
+  ctx.shadowBlur=0;ctx.restore();
  }
 }
 
 function loop(){
  frame++;
  if(!ended){
-  updateFighter(p1,p2,{
-   left:"a",right:"d",jump:"w",attack:"f",
-   block:"g",dash:"s",run:"shift"
-  });
-  updateFighter(p2,p1,{
-   left:"arrowleft",right:"arrowright",jump:"arrowup",
-   attack:"l",block:"k",dash:"arrowdown",run:"control"
-  });
-
-  if(Date.now()-lastSecond>=1000){
-   time=Math.max(0,time-1);lastSecond=Date.now();
+  update(p1,p2,{l:"a",r:"d",j:"w",a:"f",b:"g",d:"s",run:"shift"});
+  update(p2,p1,{l:"arrowleft",r:"arrowright",j:"arrowup",a:"l",b:"k",d:"arrowdown",run:"control"});
+  if(Date.now()-lastTime>=1000){
+   time=Math.max(0,time-1);lastTime=Date.now();
    document.getElementById("timer").textContent=time;
    if(time===0){
     ended=true;
     document.getElementById("message").textContent=
-     p1.health===p2.health?"DRAW!":
-     p1.health>p2.health?"PLAYER 1 WINS!":"PLAYER 2 WINS!";
+     p1.health===p2.health?"DRAW!":p1.health>p2.health?"PLAYER 1 WINS!":"PLAYER 2 WINS!";
    }
   }
  }
-
- c.save();
- if(shake>0){
-  c.translate((Math.random()-.5)*shake,(Math.random()-.5)*shake);
-  shake*=.8;
- }
+ ctx.save();
+ if(shake>0){ctx.translate((Math.random()-.5)*shake,(Math.random()-.5)*shake);shake*=.85}
  background();
  drawFighter(p1);drawFighter(p2);
- effects();
- c.restore();
+ drawEffects();
+ ctx.restore();
  requestAnimationFrame(loop);
 }
-
-restart();
-loop();
+restart();loop();
 </script>
 </body>
 </html>
